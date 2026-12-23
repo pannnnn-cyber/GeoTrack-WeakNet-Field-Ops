@@ -1,0 +1,26 @@
+Case_ID,Module,Priority,Test_Scenario,Expected_Result,Status
+UAT-01,M1-Task-Scheduling,P0,Pre-fetch daily inspection sites over Wi-Fi and switch to Airplane Mode,All site details and geofence coordinates render offline in <500ms,PASS
+UAT-02,M2-Tamper-Proof-Capture,P0,Capture real-time site photo under normal 4G/GPS,Visual watermark matches EXIF GPS and timestamp with zero drift; ingest <2s,PASS
+UAT-03,M2-Tamper-Proof-Capture,P0,Attempt to upload existing gallery photo instead of live camera,Gallery import option is disabled and blocked at UI and SDK layers,PASS
+UAT-04,M2-Tamper-Proof-Capture,P0,Capture burst of 5 inspection photos in sequence,Photos preserve capture index order and attach to same inspection record,PASS
+UAT-05,M2-Tamper-Proof-Capture,P0,Modify 1 pixel of cached image before upload to simulate tampering,Server SHA-256 verification rejects payload with ERR_HASH_MISMATCH,PASS
+UAT-06,M2-Tamper-Proof-Capture,P0,Inspect exported raw photo EXIF tags on desktop viewer,WGS84 latitude/longitude and capture timestamp match database fields 100%,PASS
+UAT-07,M2-Tamper-Proof-Capture,P1,Manually shift device clock forward by +2 hours before capture,Record flags clock_skew_alert=1 for backend QA audit,PASS
+UAT-08,M2-Tamper-Proof-Capture,P1,Capture across UTC+8 to UTC+7 timezone boundary,Timestamps normalize cleanly to ISO-8601 UTC in MySQL,PASS
+UAT-09,M3-Offline-Queue,P0,Capture 20 full inspection records completely offline in Airplane Mode,All 20 records persist in SQLite queue with status=PENDING and zero crashes,PASS
+UAT-10,M3-Offline-Queue,P0,Force-kill mobile app immediately after offline capture and cold restart,20/20 queued records and compressed images recover intact from SQLite,PASS
+UAT-11,M3-Offline-Queue,P0,Simulate 2G weak network (50kbps / 30% packet loss via Charles Proxy),512KB chunked upload completes without full restart after brief drops,PASS
+UAT-12,M3-Offline-Queue,P0,Disconnect Wi-Fi mid-upload at 60% progress and reconnect 2 minutes later,Upload resumes from last acknowledged chunk offset and commits cleanly,PASS
+UAT-13,M3-Offline-Queue,P0,Rapidly double-tap Submit button during high-latency response,Client locks submit state and server enforces client_trace_id uniqueness,PASS
+UAT-14,M3-Offline-Queue,P0,Simulate server 503 timeout after DB commit triggering 3 client retries,MySQL idempotency audit returns 0 duplicate rows for client_trace_id,PASS
+UAT-15,EdgeCase-1-GPS-Drift,P0,Simulate underground garage with GPS accuracy >80m,App shows weak-GPS banner and falls back to Wi-Fi/Cell hybrid location,PASS
+UAT-16,EdgeCase-1-GPS-Drift,P0,Trigger manual pin correction within 200m radius under weak GPS,Allows submission while persisting is_manual_adjusted=1 and raw accuracy,PASS
+UAT-17,EdgeCase-3-Permissions,P0,Deny Camera or Fine Location permission on first launch,Shows contextual rationale modal and blocks coordinate-less photo capture,PASS
+UAT-18,EdgeCase-3-Permissions,P0,Permanently deny permission then grant via OS Settings and return,App detects permission grant via onResume recheck and unlocks capture,PASS
+UAT-19,EdgeCase-4-Storage,P0,Fill test device storage below 500MB yellow threshold,Shows storage warning banner and enables automatic WebP/JPEG compression (<350KB),PASS
+UAT-20,EdgeCase-4-Storage,P0,Fill test device storage below 100MB red circuit-breaker threshold,Pauses new writes and one-click prune removes ONLY SYNCED (ACKed) cache,PASS
+UAT-21,M5-Reporting,P1,Filter 500 records across regions and export structured Excel report,Export finishes in <10s with 100% row-count and field parity against MySQL,PASS
+UAT-22,M5-Reporting,P1,Export PDF inspection delivery report with embedded photo thumbnails,All watermarked thumbnails and GPS coordinates render cleanly without broken links,PASS
+UAT-23,M4-Status-Center,P1,Inspect failed upload item in Status Center,Displays explicit error code (e.g. ERR_NET_408) and one-tap manual retry,PASS
+UAT-24,M5-Reporting,P1,Filter anomaly view for manual GPS corrections and clock skew alerts,Highlights flagged records accurately for management spot-checking,PASS
+UAT-25,Security-RBAC,P1,Attempt to query or export another region's records via modified API token,Backend enforces regional RBAC and returns HTTP 403 Forbidden,PASS
